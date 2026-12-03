@@ -1,18 +1,25 @@
-# Mozart
+# Mozart 0.3 — Studio
+Windows-first native modular music workstation built on JUCE. Build with Visual Studio 2022 C++ Desktop tools, CMake and Git:
+    cmake -S . -B build -A x64
+    cmake --build build --config Release
+    ctest --test-dir build -C Release --output-on-failure
+Executable: build/Mozart_artefacts/Release/Mozart.exe. Core only: configure with -DMOZART_NATIVE=OFF.
 
-A Windows-first modular music workstation combining a piano roll, reusable MIDI patterns, layered arrangement, automation and VST3 instruments.
+## Workflow
+- Four layered tracks, four one-bar patterns per track, eight-bar arrangement, overlapping clips, drag/resize notes, velocity, ghost notes, mute/solo, tempo and volume automation.
+- Space plays/stops; Tab expands the patch. Drag audio cables from output to input; right-click a port disconnects it. Right-click filter/drive/gain nodes to bypass. Cyclic routes are rejected.
+- Sound / FX: twelve built-in instruments, import local SF2 files via TinySoundFont, pick a SoundFont preset, load an installed VST3 instrument, open envelope and mixer/effects controls, or add three serial stereo VST3 effects per track. Effects follow the patch and the built-in rack. The rack includes tempo-synced delay, simple damped feedback ambience, chorus, bit reduction, compression and pan.
+- MIDI import copies notes from the first bar into the selected pattern; MIDI export writes the full arrangement. WAV export renders one eight-bar pass at the current device sample rate, stereo 24-bit, with no extra tail.
+- Save/open .pw files: existing project data plus appended XML for synth settings, soundfont paths/presets and VST3 descriptions/state. Missing external assets fall back to the built-in synth or empty FX slot. Older project files still open.
+- Install external VST3 plugins separately; no third-party plugin binaries or soundbanks are bundled. Links below.
+- Limitations: fixed track/pattern counts and patch node types; no arbitrary modulation cables, plugin parameter automation, CLAP, audio clip editing, latency compensation, or crash isolation. Native plugins run in-process. WAV export is synchronous; large projects/plugins may take time. Audio thread uses a nonblocking lock and may drop audio during edits. Test actual hardware, plugins and project recovery before production use.
 
-## Build
-Install Visual Studio 2022 with Desktop development with C++ and CMake, plus Git.
-```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
-```
-Executable: build/Mozart_artefacts/Release/Mozart.exe.
-JUCE 8.0.8 is fetched at configure time. Review JUCE and third-party plugin licensing before distribution.
-
-## v0.2 — Patch workspace
-Four layers, four reusable one-bar patterns per layer, eight-bar loop, overlapping clips, ghost notes, volume automation, built-in synth and an eight-node stereo audio patch with branching and summing. Click to add notes/clips, right-click to remove, select a layer and pattern to edit. Load an installed VST3 instrument on a layer using the file picker. Native plugin support requires Windows testing. Projects save notes, effects and automation, but not VST state. Drag notes to move, drag their right edges to resize, use Delete to remove selected notes. Drag arrangement clips to move them. Tab or Expand opens the large patch workspace. Drag nodes by their bodies and connect outputs to inputs; right-click ports to remove all cables at that port; right-click filter/drive/gain bodies to bypass. Duplicate/cyclic routes are rejected. Disconnected output is silent. Graph positions and cables are saved, and older projects can be opened. Arbitrary node creation, MIDI/modulation cables, unrestricted tracks and patterns, MIDI import/export and audio export are future work.
-
-Core-only build: `cmake -S . -B build-core -DMOZART_NATIVE=OFF`, then build and run ctest. Do not treat this prototype as production-ready; graph editing and plugin processing are not yet fully real-time safe.
+## Open source
+JUCE 8.0.8 (AGPL/commercial): https://github.com/juce-framework/JUCE
+TinySoundFont (MIT, pinned commit): https://github.com/schellingb/TinySoundFont
+Surge XT: https://surge-synthesizer.github.io/downloads/
+Dexed: https://github.com/asb2m10/dexed
+Airwindows: https://www.airwindows.com/vsts/
+ChowDSP: https://github.com/Chowdhury-DSP
+VSCO 2 CE samples: https://github.com/sgossner/VSCO-2-CE
+Respect dependency and soundbank licenses; TinySoundFont license is in its upstream source. This is a development milestone, not a production-ready DAW.
